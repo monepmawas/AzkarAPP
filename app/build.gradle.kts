@@ -1,19 +1,3 @@
-/*
- * Copyright 2023 Atick Faisal
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 @file:Suppress("UnstableApiUsage")
 
 import java.io.FileInputStream
@@ -28,12 +12,11 @@ val currentTime: String = LocalDateTime.now().format(formatter)
 plugins {
     alias(libs.plugins.jetpack.application)
     alias(libs.plugins.jetpack.dagger.hilt)
-    alias(libs.plugins.jetpack.firebase)
+    //alias(libs.plugins.jetpack.firebase)
     alias(libs.plugins.jetpack.dokka)
 }
 
 android {
-    // ... Application Version ...
     val majorUpdateVersion = 1
     val minorUpdateVersion = 2
     val patchVersion = 7
@@ -47,7 +30,9 @@ android {
     defaultConfig {
         versionCode = mVersionCode
         versionName = mVersionName
-        applicationId = "dev.atick.compose"
+        
+        // 🚀 الضربة الأولى: تغيير هوية التطبيق لخداع الهاتف
+        applicationId = "com.monep.azkarfinal" 
     }
 
     signingConfigs {
@@ -73,12 +58,8 @@ android {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                println(
-                    "keystore.properties file not found. Using debug key. Read more here: " +
-                            "https://atick.dev/Jetpack-Android-Starter/github",
-                )
+                println("keystore.properties file not found. Using debug key.")
                 signingConfigs.getByName("debug")
-
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -95,25 +76,12 @@ android {
         generateLocaleConfig = true
     }
 
+    // أبقينا هذا كما هو حتى لا تخرب مسارات الكود
     namespace = "dev.atick.compose"
 }
 
-// TODO: AGP 9 Migration - Custom Output Filename
-// FIXME: Implement proper AGP 9 approach for custom APK naming
-// Previous behavior: Jetpack_release_v{version}_{timestamp}.apk
-// Current: Using default AGP naming scheme
-//
-// AGP 9 removed direct outputFile manipulation. Recommended approaches:
-// 1. Use variant.artifacts.use() with SingleArtifact.APK
-// 2. Customize via tasks.named<PackageApplication>("package{Variant}")
-//
-// References:
-// - https://github.com/android/gradle-recipes (variantOutput recipe)
-// - https://developer.android.com/build/extend-agp
-// Tracking: GitHub Issue #579
 androidComponents {
     onVariants { variant ->
-        // Placeholder for future custom filename logic
         variant.outputs.forEach { output ->
             output.versionName.set("${variant.outputs.first().versionName.getOrElse("1.0.0")}")
         }
@@ -125,18 +93,19 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:network"))
     implementation(project(":core:preferences"))
-
+    implementation("androidx.core:core-splashscreen:1.0.1")
     // ... Features
-    implementation(project(":feature:auth"))
-    implementation(project(":feature:home"))
-    implementation(project(":feature:profile"))
-    implementation(project(":feature:settings"))
-
-    // ... Analytics
-    implementation(project(":firebase:analytics"))
-
-    // ... Sync
-    implementation(project(":sync"))
+    //implementation(project(":feature:auth"))
+    //implementation(project(":feature:home"))
+    //implementation(project(":feature:profile"))
+    //implementation(project(":feature:settings"))
+// Retrofit & Gson (لجلب أوقات الصلاة من الإنترنت)
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    // 🛑 الضربة الثانية: إيقاف كل مكاتب الخلفية التي تسبب الانهيار (تم تحويلها لتعليقات)
+    // implementation(project(":firebase:analytics"))
+    // implementation(project(":sync"))
 
     // ... Splash Screen
     implementation(libs.androidx.core.splashscreen)
@@ -144,7 +113,6 @@ dependencies {
     // ... OSS Licenses
     implementation(libs.google.oss.licenses)
 
-    // ... LeakCanary
-    // TODO: Comment out the following line to disable LeakCanary
-    debugImplementation(libs.leakcanary.android)
+    // 🛑 إيقاف مكتبة تتبع الذاكرة المزعجة
+    // debugImplementation(libs.leakcanary.android)
 }
